@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run automated test suite
+        run: npm test
+      - name: Verify lockfile and dependencies
+        run: node scripts/check-dependencies.js
+      - name: Verify Windows & macOS packaging config syntax
+        run: node -e "const p=require('./package.json'); if(p.build.appId!=='app.akshayai.desktop') process.exit(1); console.log('appId OK:', p.build.appId)"

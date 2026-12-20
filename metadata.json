@@ -1,0 +1,6 @@
+{
+  "name": "Akshay AI",
+  "description": "Multilingual desktop voice assistant console for English, Hindi, and Hinglish with approval guard, floating command bar, and cross-platform packaging blueprint.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

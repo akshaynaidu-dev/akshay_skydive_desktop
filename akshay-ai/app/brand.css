@@ -1,0 +1,42 @@
+:root {
+  /* Akshay AI theme: Deep Obsidian Dark & Electric Cyan */
+  color-scheme: dark;
+  --color-bg-rail: #05080f;
+  --color-surface-top: #101726;
+  --color-surface-bottom: #080c14;
+  --color-surface-solid: #101726;
+  --color-surface-elevated: #161f33;
+  --color-accent: #06b6d4;
+  --color-sky: #22d3ee;
+  --color-ice: #67e8f9;
+  --color-ok: #10b981;
+  --color-warn: #f59e0b;
+  --color-stop: #ef4444;
+  --color-well: #05080f;
+  --color-text: #f1f5f9;
+  --color-text-2: #cbd5e1;
+  --color-text-3: #94a3b8;
+  --color-on-light: #05080f;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --surface: var(--color-surface-solid);
+}
+#bar {
+  background: var(--color-surface-solid);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+#command img,
+header img {
+  border-radius: 6px;
+  filter: none;
+}
+#go.mic {
+  background: var(--color-accent);
+  color: var(--color-on-light);
+}
+#win {
+  background: var(--color-surface-bottom);
+}
+#sky,
+#scrim {
+  opacity: 0;
+}
