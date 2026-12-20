@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  web-console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Type-check web console
+        run: npm run lint
+      - name: Run web console unit tests
+        run: npx --yes tsx --test src/core/intentEngine.test.ts
+      - name: Build web console
+        run: npm run build
+
+  desktop-electron:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: akshay-ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: akshay-ai/package-lock.json
+      - run: npm ci
+      - name: Run desktop unit tests
+        run: npm test
+      - name: Verify desktop dependencies
+        run: node scripts/check-dependencies.js
+      - name: Verify desktop appId
+        run: node -e "const p=require('./package.json'); if(p.build.appId!=='app.akshayai.desktop') process.exit(1); console.log('appId OK:', p.build.appId)"

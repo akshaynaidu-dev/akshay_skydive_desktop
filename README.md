@@ -10,8 +10,25 @@ Akshay AI transforms the open-source `syam_skydive` Electron voice assistant int
 | :--- | :--- |
 | `src/` | Interactive **Akshay AI** desktop console web preview (Deep Obsidian Dark `#080C14` & Electric Cyan `#06B6D4`), with reactive waveform, multilingual command starters, Approval Review Card, Floating Command Bar, and `node:test` unit suite (`src/core/intentEngine.test.ts`). |
 | `akshay-ai/` | Complete audited and hardened **Electron desktop codebase** (`appId: app.akshayai.desktop`), cross-platform browser/TTS fixes, `reviewMode: "matters"` safe defaults, Deep Obsidian theme tokens, unit tests, and `electron-builder` packaging config. |
-| `akshay-ai/.github/workflows/` | Automated GitHub Actions **CI** (`ci.yml`) and **Release** (`release.yml`) workflows for Windows (`Setup.exe` + portable zip) and macOS Apple Silicon (`arm64` DMG + zip). |
+| `.github/workflows/` | Root GitHub Actions **CI** (`ci.yml`) and **Release** (`release.yml`) workflows that build Windows (`.exe` + `.zip`) and macOS Apple Silicon (`.dmg` + `.zip`) installers and attach them to **Releases**. |
 | `akshay-ai/docs/ANDROID_ARCHITECTURE.md` | Phase 2 **Android Companion Architecture Plan** (Kotlin + Jetpack Compose, shared multilingual command grammar, `AccessibilityService`, `MediaProjection`, overlay Stop button, Keystore vault). |
+
+## Download Installers (`.exe`, `.zip`, `.dmg`)
+
+Binary installers are not committed directly into source code—they are built automatically on real Windows and macOS GitHub Actions runners by [`.github/workflows/release.yml`](.github/workflows/release.yml):
+
+1. Push this repository to GitHub.
+2. Create and push a version tag matching `akshay-ai/package.json` (`v0.6.2`):
+   ```bash
+   git tag v0.6.2
+   git push origin v0.6.2
+   ```
+   *(Or open the **Actions → Release** workflow tab and click **Run workflow** with `v0.6.2`.)*
+3. Once both runners pass, the **Releases** page automatically publishes:
+   - `AkshayAI-Windows-Setup.exe` (Windows 10/11 NSIS installer)
+   - `AkshayAI-Windows-Portable.zip` (Windows portable zip)
+   - `AkshayAI-Mac-AppleSilicon.dmg` (macOS Apple Silicon `arm64` disk image)
+   - `AkshayAI-0.6.2-mac-arm64.zip` (macOS update zip)
 
 ## Key Features & Safeguards
 
@@ -20,6 +37,8 @@ Akshay AI transforms the open-source `syam_skydive` Electron voice assistant int
 - **Emergency Stop**: Pressing **`Esc`** globally or clicking **Stop** aborts active streams, listening, and queued automation immediately.
 - **Hardened Electron & Subprocess Hygiene**: Enforces `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, blocked navigation/popups on every window, UTF-8 stdin wake-phrase passing (`wake.ps1`), deterministic `readline` cleanup, and credential-free `https:` URL validation.
 - **Credential Isolation**: API keys are encrypted via OS `safeStorage` in the desktop app and stripped from child process environments. Never stored in browser `localStorage`.
+
+See [`SECURITY.md`](SECURITY.md) for the full security policy.
 
 ## Quick Start
 
@@ -42,8 +61,6 @@ npm test
 npm start
 ```
 
-> **Note on packaging:** Windows installers (`AkshayAI-*-win-x64-Setup.exe`) and macOS Apple Silicon disk images (`AkshayAI-*-mac-arm64.dmg`) are built automatically via GitHub Actions on tag push (`v*`) or manual workflow dispatch (`akshay-ai/.github/workflows/release.yml`).
-
 ## GitHub Repository Metadata Suggestions
 
 - **Repository name**: `akshay-ai`
@@ -52,4 +69,4 @@ npm start
 
 ## License & Attribution
 
-MIT License — see [`akshay-ai/LICENSE`](akshay-ai/LICENSE). Preserves original copyright notices for **Syam** (`Syam916`) and **Saad Kamal and Opensky contributors**, with **Akshay** listed as maintainer for Akshay AI modifications.
+MIT License — see [`LICENSE`](LICENSE). Preserves original copyright notices for **Syam** (`Syam916`) and **Saad Kamal and Opensky contributors**, with **Akshay** listed as maintainer for Akshay AI modifications.

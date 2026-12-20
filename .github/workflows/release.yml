@@ -1,0 +1,141 @@
+# Builds Akshay AI for Windows 10/11 (.exe + .zip) and macOS Apple Silicon (.dmg + .zip)
+# and attaches the verified installers to a GitHub Release.
+# Push a tag such as v0.6.2, or run manually from the Actions tab.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag matching akshay-ai/package.json version, e.g. v0.6.2"
+        required: true
+        default: "v0.6.2"
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: akshay-ai
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Ensure release tag matches version and prepare draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p 'require("./package.json").version')"
+          test "$TAG" = "v$VERSION"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft > "$RUNNER_TEMP/release.json" 2>/dev/null; then
+            jq -e '.isDraft' "$RUNNER_TEMP/release.json"
+          elif test -f "releases/$TAG.md"; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Akshay AI $TAG" --notes-file "releases/$TAG.md"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Akshay AI $TAG" --generate-notes
+          fi
+
+  windows:
+    needs: release
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: akshay-ai
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: akshay-ai/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Build Windows NSIS installer (.exe) and portable zip
+        shell: bash
+        run: |
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY##*/}"
+          npx electron-builder --win --x64 --publish never \
+            -c.publish.provider=github \
+            -c.publish.owner="$OWNER" \
+            -c.publish.repo="$REPO"
+      - run: node scripts/verify-update.js win32 x64
+      - name: Upload Windows artifacts to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          cp AkshayAI-*-win-x64-Setup.exe AkshayAI-Windows-Setup.exe
+          cp AkshayAI-*-win-x64.zip AkshayAI-Windows-Portable.zip
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            AkshayAI-*-win-x64-Setup.exe AkshayAI-*-win-x64-Setup.exe.blockmap latest.yml \
+            AkshayAI-*-win-x64.zip AkshayAI-Windows-Setup.exe AkshayAI-Windows-Portable.zip
+
+  mac:
+    needs: release
+    runs-on: macos-15-intel
+    defaults:
+      run:
+        working-directory: akshay-ai
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: akshay-ai/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Include Apple Silicon native module on Intel builder
+        run: npm install --no-save --force --ignore-scripts @koromix/koffi-darwin-arm64@3.5.0
+      - name: Build macOS Apple Silicon DMG and zip
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY##*/}"
+          npx electron-builder --mac dmg zip --arm64 --publish never \
+            -c.mac.identity=- \
+            -c.publish.provider=github \
+            -c.publish.owner="$OWNER" \
+            -c.publish.repo="$REPO"
+      - run: node scripts/verify-update.js darwin arm64
+      - name: Upload macOS artifacts to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          cp AkshayAI-*-mac-arm64.dmg AkshayAI-Mac-AppleSilicon.dmg
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            AkshayAI-*-mac-arm64.dmg AkshayAI-*-mac-arm64.zip latest-mac.yml AkshayAI-Mac-AppleSilicon.dmg
+
+  publish:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify uploaded files and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft |
+            jq -e --arg v "${TAG#v}" '
+              .isDraft and
+              ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $files |
+                (["AkshayAI-\($v)-win-x64-Setup.exe", "AkshayAI-\($v)-win-x64-Setup.exe.blockmap",
+                  "AkshayAI-\($v)-win-x64.zip", "AkshayAI-Windows-Setup.exe", "AkshayAI-Windows-Portable.zip",
+                  "AkshayAI-\($v)-mac-arm64.dmg", "AkshayAI-\($v)-mac-arm64.zip", "AkshayAI-Mac-AppleSilicon.dmg",
+                  "latest.yml", "latest-mac.yml"] - $files | length == 0))'
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
