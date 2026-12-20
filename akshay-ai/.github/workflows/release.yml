@@ -1,5 +1,5 @@
 # Builds Akshay AI for Windows 10/11 and macOS Apple Silicon (arm64)
-# and attaches the verified artifacts to a GitHub release.
+# and attaches the verified artifacts to a published GitHub Release.
 name: Release
 
 on:
@@ -10,6 +10,7 @@ on:
       tag:
         description: "Release tag, for example v0.6.2"
         required: true
+        default: "v0.6.2"
 
 permissions:
   contents: write
@@ -22,19 +23,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
-      - name: Prepare draft release until both builds are verified
+      - name: Verify version and ensure GitHub Release exists
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$TAG" = "v$(node -p 'require("./package.json").version')"
-          if gh release view "$TAG" --json isDraft > "$RUNNER_TEMP/release.json"; then
-            jq -e '.isDraft' "$RUNNER_TEMP/release.json"
+          VERSION="$(node -p 'require("./package.json").version')"
+          test "$TAG" = "v$VERSION"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; re-run will update assets with --clobber."
           elif test -f "releases/$TAG.md"; then
-            gh release create "$TAG" --verify-tag --draft --title "Akshay AI $TAG" --notes-file "releases/$TAG.md"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Akshay AI $TAG" --notes-file "releases/$TAG.md"
           else
-            gh release create "$TAG" --verify-tag --draft --title "Akshay AI $TAG" --generate-notes
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Akshay AI $TAG" --generate-notes
           fi
 
   windows:
@@ -42,18 +42,23 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Build Windows NSIS installer and portable zip
-        run: npx electron-builder --win --x64 --publish never
+      - name: Build Windows NSIS installer (.exe) and portable zip
+        shell: bash
+        run: |
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY##*/}"
+          npx electron-builder --win --x64 --publish never \
+            -c.publish.provider=github \
+            -c.publish.owner="$OWNER" \
+            -c.publish.repo="$REPO"
       - run: node scripts/verify-update.js win32 x64
-      - name: Upload Windows artifacts to release
+      - name: Verify and upload Windows artifacts to release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,6 +66,8 @@ jobs:
           cd dist
           cp AkshayAI-*-win-x64-Setup.exe AkshayAI-Windows-Setup.exe
           cp AkshayAI-*-win-x64.zip AkshayAI-Windows-Portable.zip
+          test -s AkshayAI-Windows-Setup.exe
+          test -s AkshayAI-Windows-Portable.zip
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             AkshayAI-*-win-x64-Setup.exe AkshayAI-*-win-x64-Setup.exe.blockmap latest.yml \
             AkshayAI-*-win-x64.zip AkshayAI-Windows-Setup.exe AkshayAI-Windows-Portable.zip
@@ -70,8 +77,6 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -83,15 +88,22 @@ jobs:
       - name: Build macOS Apple Silicon DMG and zip
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        # Ad-hoc signed, not notarized: see README for first launch instructions.
-        run: npx electron-builder --mac dmg zip --arm64 --publish never -c.mac.identity=-
+        run: |
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY##*/}"
+          npx electron-builder --mac dmg zip --arm64 --publish never \
+            -c.mac.identity=- \
+            -c.publish.provider=github \
+            -c.publish.owner="$OWNER" \
+            -c.publish.repo="$REPO"
       - run: node scripts/verify-update.js darwin arm64
-      - name: Upload macOS artifacts to release
+      - name: Verify and upload macOS artifacts to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
           cp AkshayAI-*-mac-arm64.dmg AkshayAI-Mac-AppleSilicon.dmg
+          test -s AkshayAI-Mac-AppleSilicon.dmg
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             AkshayAI-*-mac-arm64.dmg AkshayAI-*-mac-arm64.zip latest-mac.yml AkshayAI-Mac-AppleSilicon.dmg
 
@@ -99,13 +111,12 @@ jobs:
     needs: [windows, mac]
     runs-on: ubuntu-latest
     steps:
-      - name: Verify uploaded artifacts and publish
+      - name: Verify uploaded artifacts and publish latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets |
             jq -e --arg v "${TAG#v}" '
-              .isDraft and
               ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $files |
                 (["AkshayAI-\($v)-win-x64-Setup.exe", "AkshayAI-\($v)-win-x64-Setup.exe.blockmap",
                   "AkshayAI-\($v)-win-x64.zip", "AkshayAI-Windows-Setup.exe", "AkshayAI-Windows-Portable.zip",

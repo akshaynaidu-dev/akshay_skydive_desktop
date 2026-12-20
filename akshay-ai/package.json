@@ -44,8 +44,8 @@
     "npmRebuild": false,
     "publish": {
       "provider": "github",
-      "owner": "akshay",
-      "repo": "akshay-ai",
+      "owner": "Akshaynaidu-dev",
+      "repo": "akshay_skydive_desktop",
       "releaseType": "release"
     },
     "mac": {
@@ -148,11 +148,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Syam916/syam_skydive.git"
+    "url": "git+https://github.com/Akshaynaidu-dev/akshay_skydive_desktop.git"
   },
-  "homepage": "https://github.com/Syam916/syam_skydive",
+  "homepage": "https://github.com/Akshaynaidu-dev/akshay_skydive_desktop",
   "bugs": {
-    "url": "https://github.com/Syam916/syam_skydive/issues"
+    "url": "https://github.com/Akshaynaidu-dev/akshay_skydive_desktop/issues"
   },
   "engines": {
     "node": ">=22.13.0"
