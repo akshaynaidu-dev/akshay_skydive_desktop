@@ -2,7 +2,7 @@
   box-sizing: border-box;
 }
 :root {
-  /* Akshay AI theme: Deep Obsidian Dark & Electric Cyan */
+  /* Akshay AI default theme: Deep Obsidian Dark & Electric Cyan */
   color-scheme: dark;
   --bg: #080c14;
   --rail: #05080f;
@@ -14,6 +14,39 @@
   --brass: #22d3ee;
   --good: #10b981;
   --shadow: rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="midnight"] {
+  --bg: #0b1120;
+  --rail: #060a16;
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, 0.16);
+  --hover: #131c31;
+  --accent: #38bdf8;
+  --brass: #7dd3fc;
+}
+:root[data-theme="charcoal"] {
+  --bg: #121215;
+  --rail: #09090b;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: rgba(255, 255, 255, 0.1);
+  --hover: #1b1b20;
+  --accent: #f59e0b;
+  --brass: #fbbf24;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --rail: #f1f5f9;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: rgba(15, 23, 42, 0.12);
+  --hover: #e2e8f0;
+  --accent: #0891b2;
+  --brass: #0e7490;
+  --good: #047857;
+  --shadow: rgba(15, 23, 42, 0.08);
 }
 [hidden] {
   display: none !important;

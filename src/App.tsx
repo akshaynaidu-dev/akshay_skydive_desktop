@@ -34,6 +34,7 @@ import {
 import {
   MULTILINGUAL_STARTERS,
   PROVIDERS,
+  THEMES,
   type ActivityEntry,
   type AssistantPhase,
   type NavTab,
@@ -41,6 +42,7 @@ import {
   type ProviderId,
   type ReviewMode,
   type TargetOS,
+  type ThemeId,
   type WakeMode,
 } from "./core/types";
 
@@ -56,6 +58,7 @@ interface PersistedPrefs {
   model: string;
   reviewMode: ReviewMode;
   targetOS: TargetOS;
+  theme: ThemeId;
   entries: ActivityEntry[];
 }
 
@@ -91,6 +94,7 @@ function loadPrefs(): PersistedPrefs {
     model: PROVIDERS[0].defaultModel,
     reviewMode: "matters",
     targetOS: "win32",
+    theme: "obsidian",
     entries: createInitialEntries(),
   };
 
@@ -102,6 +106,9 @@ function loadPrefs(): PersistedPrefs {
       ? (parsed.providerId as ProviderId)
       : defaults.providerId;
     const provider = PROVIDERS.find((p) => p.id === providerId) ?? PROVIDERS[0];
+    const theme = THEMES.some((t) => t.id === parsed.theme)
+      ? (parsed.theme as ThemeId)
+      : defaults.theme;
     return {
       assistantName:
         typeof parsed.assistantName === "string" && parsed.assistantName.trim()
@@ -121,6 +128,7 @@ function loadPrefs(): PersistedPrefs {
           ? parsed.reviewMode
           : "matters",
       targetOS: parsed.targetOS === "darwin" ? "darwin" : "win32",
+      theme,
       entries: Array.isArray(parsed.entries) ? parsed.entries : defaults.entries,
     };
   } catch {
@@ -131,7 +139,9 @@ function loadPrefs(): PersistedPrefs {
 function playChime(enabled: boolean, kind: "on" | "off" = "on") {
   if (!enabled || typeof window === "undefined") return;
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
@@ -185,6 +195,7 @@ export default function App() {
   const [model, setModel] = useState(initial.current.model);
   const [reviewMode, setReviewMode] = useState<ReviewMode>(initial.current.reviewMode);
   const [targetOS, setTargetOS] = useState<TargetOS>(initial.current.targetOS);
+  const [theme, setTheme] = useState<ThemeId>(initial.current.theme);
   const [attachedFileName, setAttachedFileName] = useState<string | null>(null);
   const [entries, setEntries] = useState<ActivityEntry[]>(initial.current.entries);
 
@@ -203,6 +214,12 @@ export default function App() {
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
 
   useEffect(() => {
+    const meta = THEMES.find((t) => t.id === theme) ?? THEMES[0];
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle("dark", meta.isDark);
+  }, [theme]);
+
+  useEffect(() => {
     const payload: PersistedPrefs = {
       assistantName,
       wakeMode,
@@ -213,6 +230,7 @@ export default function App() {
       model,
       reviewMode,
       targetOS,
+      theme,
       entries: entries.slice(0, 100),
     };
     try {
@@ -230,6 +248,7 @@ export default function App() {
     model,
     reviewMode,
     targetOS,
+    theme,
     entries,
   ]);
 
@@ -350,12 +369,7 @@ export default function App() {
           targetUrl: parsed.targetUrl,
         });
         speakText(speakReplies, parsed.summary);
-        appendEntry(
-          "command",
-          trimmed,
-          parsed.summary,
-          "done",
-        );
+        appendEntry("command", trimmed, parsed.summary, "done");
         timerRef.current = window.setTimeout(() => {
           setPhase("idle");
           setStatusMessage("");
@@ -399,7 +413,9 @@ export default function App() {
                 lang: string;
                 interimResults: boolean;
                 maxAlternatives: number;
-                onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+                onresult:
+                  | ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
+                  | null;
                 onerror: (() => void) | null;
                 onend: (() => void) | null;
                 start: () => void;
@@ -409,7 +425,9 @@ export default function App() {
                 lang: string;
                 interimResults: boolean;
                 maxAlternatives: number;
-                onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+                onresult:
+                  | ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
+                  | null;
                 onerror: (() => void) | null;
                 onend: (() => void) | null;
                 start: () => void;
@@ -423,7 +441,9 @@ export default function App() {
                 lang: string;
                 interimResults: boolean;
                 maxAlternatives: number;
-                onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+                onresult:
+                  | ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
+                  | null;
                 onerror: (() => void) | null;
                 onend: (() => void) | null;
                 start: () => void;
@@ -463,7 +483,9 @@ export default function App() {
 
     timerRef.current = window.setTimeout(() => {
       setPhase("idle");
-      setStatusMessage("Voice capture requires desktop or browser microphone access. Type or pick a starter below.");
+      setStatusMessage(
+        "Voice capture requires desktop or browser microphone access. Type or pick a starter below.",
+      );
     }, 1800);
   }, [assistantName, clearPendingTimer, executeCommand, language, phase, soundEnabled]);
 
@@ -521,11 +543,12 @@ export default function App() {
   return (
     <div
       data-phase={phase}
-      className="flex min-h-screen flex-col bg-[#080C14] text-[#F1F5F9] md:flex-row"
+      data-theme={theme}
+      className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200 md:flex-row"
     >
       {/* Mobile Header */}
-      <header className="flex items-center justify-between border-b border-white/[0.08] bg-[#05080F] px-4 py-3 md:hidden">
-        <span className="font-display text-base font-bold tracking-tight text-[#F1F5F9] whitespace-nowrap">
+      <header className="flex items-center justify-between border-b border-[var(--border-line)] bg-[var(--bg-rail)] px-4 py-3 md:hidden">
+        <span className="font-display whitespace-nowrap text-base font-bold tracking-tight text-[var(--ink-primary)]">
           {assistantName} AI
         </span>
         <div className="flex items-center gap-2">
@@ -533,7 +556,7 @@ export default function App() {
             type="button"
             onClick={handleEmergencyStop}
             aria-label="Emergency stop"
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 text-xs font-medium text-[#FCA5A5]"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--status-stop)]/40 bg-[var(--status-stop)]/10 px-3 text-xs font-medium text-[var(--status-stop-ink)]"
           >
             <OctagonX className="h-3.5 w-3.5" aria-hidden="true" />
             Stop
@@ -543,7 +566,7 @@ export default function App() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] text-[#CBD5E1]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-line)] text-[var(--ink-secondary)]"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -554,7 +577,7 @@ export default function App() {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="flex flex-col gap-1 border-b border-white/[0.08] bg-[#05080F] px-3 py-3 md:hidden"
+          className="flex flex-col gap-1 border-b border-[var(--border-line)] bg-[var(--bg-rail)] px-3 py-3 md:hidden"
         >
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
             <button
@@ -566,8 +589,8 @@ export default function App() {
               }}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
                 activeTab === id
-                  ? "bg-[#101726] text-[#F1F5F9]"
-                  : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                  ? "bg-[var(--bg-surface)] text-[var(--ink-primary)]"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -580,7 +603,7 @@ export default function App() {
               setFloatingOpen((v) => !v);
               setMobileMenuOpen(false);
             }}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#94A3B8] hover:text-[#F1F5F9]"
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
           >
             <PanelBottom className="h-4 w-4 shrink-0" aria-hidden="true" />
             Floating bar
@@ -593,8 +616,8 @@ export default function App() {
             }}
             className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
               activeTab === "settings"
-                ? "bg-[#101726] text-[#F1F5F9]"
-                : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                ? "bg-[var(--bg-surface)] text-[var(--ink-primary)]"
+                : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
             }`}
           >
             <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -604,9 +627,9 @@ export default function App() {
       )}
 
       {/* Fixed 240px Desktop Navigation Rail */}
-      <aside className="hidden w-[240px] shrink-0 flex-col border-r border-white/[0.08] bg-[#05080F] px-3 py-5 md:flex md:min-h-screen">
+      <aside className="hidden w-[240px] shrink-0 flex-col border-r border-[var(--border-line)] bg-[var(--bg-rail)] px-3 py-5 md:flex md:min-h-screen">
         <div className="px-3 pb-6">
-          <span className="font-display text-lg font-bold tracking-tight text-[#F1F5F9] whitespace-nowrap">
+          <span className="font-display whitespace-nowrap text-lg font-bold tracking-tight text-[var(--ink-primary)]">
             {assistantName} AI
           </span>
         </div>
@@ -621,12 +644,14 @@ export default function App() {
                 onClick={() => setActiveTab(id)}
                 className={`flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#101726] text-[#F1F5F9]"
-                    : "text-[#94A3B8] hover:bg-white/[0.04] hover:text-[#F1F5F9]"
+                    ? "bg-[var(--bg-surface)] text-[var(--ink-primary)]"
+                    : "text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${active ? "text-[#22D3EE]" : "text-[#94A3B8]"}`}
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? "text-[var(--accent-bright)]" : "text-[var(--ink-muted)]"
+                  }`}
                   aria-hidden="true"
                 />
                 {label}
@@ -635,15 +660,15 @@ export default function App() {
           })}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-1 border-t border-white/[0.08] pt-4">
+        <div className="mt-auto flex flex-col gap-1 border-t border-[var(--border-line)] pt-4">
           <button
             type="button"
             onClick={() => setFloatingOpen((v) => !v)}
             aria-pressed={floatingOpen}
             className={`flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
               floatingOpen
-                ? "bg-[#06B6D4]/15 text-[#22D3EE]"
-                : "text-[#94A3B8] hover:bg-white/[0.04] hover:text-[#F1F5F9]"
+                ? "bg-[var(--accent-soft)] text-[var(--accent-bright)]"
+                : "text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
             }`}
           >
             <PanelBottom className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -654,13 +679,13 @@ export default function App() {
             onClick={() => setActiveTab("settings")}
             className={`flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
               activeTab === "settings"
-                ? "bg-[#101726] text-[#F1F5F9]"
-                : "text-[#94A3B8] hover:bg-white/[0.04] hover:text-[#F1F5F9]"
+                ? "bg-[var(--bg-surface)] text-[var(--ink-primary)]"
+                : "text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
             }`}
           >
             <Settings
               className={`h-4 w-4 shrink-0 ${
-                activeTab === "settings" ? "text-[#22D3EE]" : "text-[#94A3B8]"
+                activeTab === "settings" ? "text-[var(--accent-bright)]" : "text-[var(--ink-muted)]"
               }`}
               aria-hidden="true"
             />
@@ -674,18 +699,17 @@ export default function App() {
         {activeTab === "home" && (
           <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-7 py-6">
             <div className="flex flex-col items-center text-center">
-              <WaveformCanvas phase={phase} />
-              <p className="mt-3 text-sm font-medium text-[#CBD5E1]" role="status">
+              <WaveformCanvas phase={phase} theme={theme} />
+              <p className="mt-3 text-sm font-medium text-[var(--ink-secondary)]" role="status">
                 {phaseLabel}
               </p>
-              <p className="mt-1 text-xs text-[#94A3B8]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">
                 {activeProvider.name} · {model} · Guard: {reviewLabel}
               </p>
             </div>
 
-            {/* Primary Command Composer */}
             <form
-              className="flex w-full max-w-2xl items-center gap-2 rounded-2xl border border-white/[0.1] bg-[#101726] p-2 pl-5 transition-colors focus-within:border-[#22D3EE]/70"
+              className="flex w-full max-w-2xl items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 pl-5 transition-colors focus-within:border-[var(--accent-bright)]"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!prompt.trim()) return;
@@ -704,7 +728,7 @@ export default function App() {
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder={`Ask ${assistantName}…`}
                 autoComplete="off"
-                className="min-w-0 flex-1 bg-transparent text-base text-[#F1F5F9] placeholder-[#94A3B8] outline-none"
+                className="min-w-0 flex-1 bg-transparent text-base text-[var(--ink-primary)] placeholder-[var(--ink-muted)] outline-none"
               />
               <button
                 type="button"
@@ -712,8 +736,8 @@ export default function App() {
                 aria-label={phase === "listening" ? "Stop listening" : "Start voice capture"}
                 className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
                   phase === "listening"
-                    ? "bg-[#22D3EE] text-[#05080F]"
-                    : "bg-[#161F33] text-[#CBD5E1] hover:bg-[#1E293B]"
+                    ? "bg-[var(--accent-bright)] text-[var(--accent-ink)]"
+                    : "bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]"
                 }`}
               >
                 <Mic className="h-4 w-4" aria-hidden="true" />
@@ -721,35 +745,35 @@ export default function App() {
               <button
                 type="submit"
                 aria-label="Send command"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#06B6D4] text-[#05080F] transition-colors hover:bg-[#22D3EE]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-bright)]"
               >
                 <ArrowUp className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
 
-            {/* Quick Emergency Stop & Wake Row */}
             <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
               <button
                 type="button"
                 onClick={() => setActiveTab("voice")}
-                className="whitespace-nowrap rounded-lg border border-white/[0.08] bg-[#101726] px-3.5 py-2 font-medium text-[#22D3EE] transition-colors hover:border-[#06B6D4]/50"
+                className="whitespace-nowrap rounded-lg border border-[var(--border-line)] bg-[var(--bg-surface)] px-3.5 py-2 font-medium text-[var(--accent-bright)] transition-colors hover:border-[var(--accent)]"
               >
-                {wakeEnabled ? `Wake armed · Hey ${assistantName}` : `Configure “Hey ${assistantName}”`}
+                {wakeEnabled
+                  ? `Wake armed · Hey ${assistantName}`
+                  : `Configure “Hey ${assistantName}”`}
               </button>
               <button
                 type="button"
                 onClick={handleEmergencyStop}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#EF4444]/35 bg-[#EF4444]/10 px-3.5 py-2 font-medium text-[#FCA5A5] transition-colors hover:bg-[#EF4444]/20"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--status-stop)]/35 bg-[var(--status-stop)]/10 px-3.5 py-2 font-medium text-[var(--status-stop-ink)] transition-colors hover:bg-[var(--status-stop)]/20"
               >
                 <OctagonX className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Stop
-                <kbd className="ml-1 rounded bg-[#05080F] px-1.5 py-0.5 font-mono text-[10px] text-[#FCA5A5]">
+                <kbd className="ml-1 rounded bg-[var(--bg-rail)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--status-stop-ink)]">
                   Esc
                 </kbd>
               </button>
             </div>
 
-            {/* Approval Review Card (when required by guard) */}
             {pendingApproval && (
               <ApprovalReviewCard
                 approval={pendingApproval}
@@ -759,19 +783,18 @@ export default function App() {
               />
             )}
 
-            {/* Latest Action Summary */}
             {!pendingApproval && (statusMessage || latestReply) && (
               <section
                 aria-label="Latest action"
                 data-testid="latest-action-card"
-                className="w-full max-w-2xl rounded-xl border border-white/[0.08] bg-[#101726] px-5 py-4"
+                className="w-full max-w-2xl rounded-xl border border-[var(--border-line)] bg-[var(--bg-surface)] px-5 py-4"
               >
                 {latestReply && (
-                  <p className="text-xs text-[#94A3B8]">
+                  <p className="text-xs text-[var(--ink-muted)]">
                     Last command · {latestReply.command}
                   </p>
                 )}
-                <p className="mt-1 text-sm text-[#F1F5F9]">
+                <p className="mt-1 text-sm text-[var(--ink-primary)]">
                   {statusMessage || latestReply?.text}
                 </p>
                 {latestReply?.targetUrl && isSafeHttpsUrl(latestReply.targetUrl) && (
@@ -779,7 +802,7 @@ export default function App() {
                     href={latestReply.targetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#22D3EE] hover:underline"
+                    className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-bright)] hover:underline"
                   >
                     Open validated link
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -788,19 +811,18 @@ export default function App() {
               </section>
             )}
 
-            {/* Multilingual Starter Grid */}
             <div className="grid w-full max-w-2xl grid-cols-1 gap-2.5 sm:grid-cols-2">
               {MULTILINGUAL_STARTERS.map((starter) => (
                 <button
                   key={starter.command}
                   type="button"
                   onClick={() => executeCommand(starter.command)}
-                  className="rounded-xl border border-white/[0.08] bg-[#101726] px-4 py-3 text-left transition-colors hover:border-[#06B6D4]/50 hover:bg-[#161F33]"
+                  className="rounded-xl border border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated)]"
                 >
-                  <div className="text-xs text-[#94A3B8]">
+                  <div className="text-xs text-[var(--ink-muted)]">
                     {starter.lang} · {starter.label}
                   </div>
-                  <div className="mt-1 text-sm font-medium text-[#F1F5F9]">
+                  <div className="mt-1 text-sm font-medium text-[var(--ink-primary)]">
                     {starter.command}
                   </div>
                 </button>
@@ -863,29 +885,30 @@ export default function App() {
             onModelChange={setModel}
             onReviewModeChange={(mode) => {
               setReviewMode(mode);
-              appendEntry(
-                "system",
-                "Approval level updated",
-                `Desktop guard set to ${mode}.`,
-                "done",
-              );
+              appendEntry("system", "Approval level updated", `Desktop guard set to ${mode}.`, "done");
             }}
             onAttachFile={setAttachedFileName}
           />
         )}
 
         {activeTab === "activity" && (
-          <ActivityView
-            entries={entries}
-            onClear={() => setEntries([])}
-          />
+          <ActivityView entries={entries} onClear={() => setEntries([])} />
         )}
 
         {activeTab === "settings" && (
-          <SettingsView targetOS={targetOS} onTargetOSChange={setTargetOS} />
+          <SettingsView
+            targetOS={targetOS}
+            theme={theme}
+            onTargetOSChange={setTargetOS}
+            onThemeChange={(nextTheme) => {
+              setTheme(nextTheme);
+              const label = THEMES.find((t) => t.id === nextTheme)?.name ?? nextTheme;
+              appendEntry("system", "Theme changed", `Background theme set to ${label}.`, "done");
+            }}
+          />
         )}
 
-        <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-xs text-[#94A3B8]">
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-line)] pt-4 text-xs text-[var(--ink-muted)]">
           <span>Akshay AI · English, Hindi, Hinglish</span>
           <span>MIT License · Windows 10/11 & macOS Apple Silicon</span>
         </footer>

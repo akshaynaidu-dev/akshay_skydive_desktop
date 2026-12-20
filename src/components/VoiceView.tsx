@@ -54,17 +54,16 @@ export function VoiceView({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <div className="border-b border-white/[0.08] pb-5">
-        <h1 className="text-2xl font-semibold text-[#F1F5F9]">Voice</h1>
-        <p className="mt-1 text-sm text-[#94A3B8]">
+      <div className="border-b border-[var(--border-line)] pb-5">
+        <h1 className="text-2xl font-semibold text-[var(--ink-primary)]">Voice</h1>
+        <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Configure wake-word listening, spoken replies, and multilingual recognition.
         </p>
       </div>
 
-      {/* Assistant Name / Wake Word */}
-      <section className="rounded-xl border border-white/[0.08] bg-[#101726] p-6">
-        <h2 className="text-base font-semibold text-[#F1F5F9]">Assistant name</h2>
-        <p className="mt-1 text-sm text-[#94A3B8]">
+      <section className="rounded-xl border border-[var(--border-line)] bg-[var(--bg-surface)] p-6">
+        <h2 className="text-base font-semibold text-[var(--ink-primary)]">Assistant name</h2>
+        <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Used as both the visible label and wake word across English, Hindi, and Hinglish.
         </p>
         <form onSubmit={handleSaveName} className="mt-4 flex flex-wrap items-start gap-3">
@@ -82,41 +81,42 @@ export function VoiceView({
                 if (nameError) setNameError("");
               }}
               placeholder="Akshay"
-              className="w-full rounded-lg border border-white/[0.1] bg-[#080C14] px-3.5 py-2 text-sm text-[#F1F5F9] placeholder-[#94A3B8] outline-none focus:border-[#22D3EE]"
+              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] outline-none focus:border-[var(--accent-bright)]"
             />
             {nameError && (
-              <p className="mt-1.5 text-xs text-[#FCA5A5]" role="alert">
+              <p className="mt-1.5 text-xs text-[var(--status-stop)]" role="alert">
                 {nameError}
               </p>
             )}
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#06B6D4] px-4 py-2 text-sm font-medium text-[#05080F] transition-colors hover:bg-[#22D3EE]"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-bright)]"
           >
             {savedNotice && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
             {savedNotice ? "Saved" : "Save"}
           </button>
         </form>
-        <p className="mt-3 text-xs text-[#94A3B8]">
+        <p className="mt-3 text-xs text-[var(--ink-muted)]">
           Active wake triggers: {wakePhrases.join(" · ")}
         </p>
       </section>
 
-      {/* Wake Mode */}
-      <section className="rounded-xl border border-white/[0.08] bg-[#101726] p-6">
+      <section className="rounded-xl border border-[var(--border-line)] bg-[var(--bg-surface)] p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-[#F1F5F9]">
+            <h2 className="text-base font-semibold text-[var(--ink-primary)]">
               Hey {assistantName}
             </h2>
-            <p className="mt-1 max-w-lg text-sm text-[#94A3B8]">
+            <p className="mt-1 max-w-lg text-sm text-[var(--ink-muted)]">
               Windows uses local System.Speech with UTF-8 stdin wake phrases. macOS and Linux
               support AI voice streaming and typed commands.
             </p>
           </div>
           <span
-            className={`text-xs font-medium ${wakeEnabled ? "text-[#10B981]" : "text-[#94A3B8]"}`}
+            className={`text-xs font-medium ${
+              wakeEnabled ? "text-[var(--status-ok)]" : "text-[var(--ink-muted)]"
+            }`}
           >
             {wakeEnabled ? "Listening armed" : "Standby off"}
           </span>
@@ -125,7 +125,7 @@ export function VoiceView({
         <div
           role="radiogroup"
           aria-label="Wake word mode"
-          className="mt-4 inline-flex rounded-lg border border-white/[0.08] bg-[#05080F] p-1"
+          className="mt-4 inline-flex rounded-lg border border-[var(--border-line)] bg-[var(--bg-rail)] p-1"
         >
           <button
             type="button"
@@ -134,8 +134,8 @@ export function VoiceView({
             onClick={() => onWakeModeChange("local")}
             className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
               wakeMode === "local"
-                ? "bg-[#161F33] text-[#F1F5F9]"
-                : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                ? "bg-[var(--bg-elevated)] text-[var(--ink-primary)]"
+                : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
             }`}
           >
             Local commands
@@ -147,8 +147,8 @@ export function VoiceView({
             onClick={() => onWakeModeChange("live")}
             className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
               wakeMode === "live"
-                ? "bg-[#161F33] text-[#F1F5F9]"
-                : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                ? "bg-[var(--bg-elevated)] text-[var(--ink-primary)]"
+                : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
             }`}
           >
             AI voice
@@ -160,7 +160,7 @@ export function VoiceView({
             <button
               type="button"
               onClick={() => onToggleWake(false)}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-4 py-2 text-sm font-medium text-[#FCA5A5] transition-colors hover:bg-[#EF4444]/20"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[var(--status-stop)]/40 bg-[var(--status-stop)]/10 px-4 py-2 text-sm font-medium text-[var(--status-stop-ink)] transition-colors hover:bg-[var(--status-stop)]/20"
             >
               Disable wake word
             </button>
@@ -168,13 +168,13 @@ export function VoiceView({
             <button
               type="button"
               onClick={() => setConsentOpen(true)}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#06B6D4] px-4 py-2 text-sm font-medium text-[#05080F] transition-colors hover:bg-[#22D3EE]"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-bright)]"
             >
               <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
               Enable “Hey {assistantName}”
             </button>
           )}
-          <span className="text-xs text-[#94A3B8]">
+          <span className="text-xs text-[var(--ink-muted)]">
             {wakeMode === "local"
               ? "Zero-cost local commands · microphone audio stays on device"
               : "Starts live voice stream only after wake word confirmation"}
@@ -185,12 +185,12 @@ export function VoiceView({
           <div
             role="dialog"
             aria-label={`Enable Hey ${assistantName}?`}
-            className="mt-5 rounded-lg border border-[#06B6D4]/40 bg-[#080C14] p-4"
+            className="mt-5 rounded-lg border border-[var(--accent)]/50 bg-[var(--bg-canvas)] p-4"
           >
-            <h3 className="text-sm font-semibold text-[#F1F5F9]">
+            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
               Confirm microphone listening
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#94A3B8]">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
               Enabling “Hey {assistantName}” listens locally until you press Stop, say “stop” or
               “ruko”, or close the app.
             </p>
@@ -201,14 +201,14 @@ export function VoiceView({
                   setConsentOpen(false);
                   onToggleWake(true);
                 }}
-                className="whitespace-nowrap rounded-lg bg-[#06B6D4] px-3.5 py-1.5 text-xs font-medium text-[#05080F] hover:bg-[#22D3EE]"
+                className="whitespace-nowrap rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-bright)]"
               >
                 Allow and enable
               </button>
               <button
                 type="button"
                 onClick={() => setConsentOpen(false)}
-                className="whitespace-nowrap rounded-lg border border-white/[0.1] px-3.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:bg-white/[0.04]"
+                className="whitespace-nowrap rounded-lg border border-[var(--border-strong)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
               >
                 Cancel
               </button>
@@ -217,12 +217,13 @@ export function VoiceView({
         )}
       </section>
 
-      {/* Audio & Language Preferences */}
-      <section className="divide-y divide-white/[0.08] rounded-xl border border-white/[0.08] bg-[#101726]">
+      <section className="divide-y divide-[var(--border-line)] rounded-xl border border-[var(--border-line)] bg-[var(--bg-surface)]">
         <div className="flex items-center justify-between gap-4 p-5">
           <div>
-            <h3 className="text-sm font-medium text-[#F1F5F9]">Recognition language</h3>
-            <p className="mt-0.5 text-xs text-[#94A3B8]">
+            <h3 className="text-sm font-medium text-[var(--ink-primary)]">
+              Recognition language
+            </h3>
+            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
               Hinglish replies stay in Latin letters for readability.
             </p>
           </div>
@@ -233,7 +234,7 @@ export function VoiceView({
             id="language-select"
             value={language}
             onChange={(e) => onLanguageChange(e.target.value)}
-            className="rounded-lg border border-white/[0.1] bg-[#080C14] px-3 py-2 text-sm text-[#F1F5F9] outline-none focus:border-[#22D3EE]"
+            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--accent-bright)]"
           >
             <option value="auto">Auto (English · Hindi · Hinglish)</option>
             <option value="en">English</option>
@@ -244,8 +245,10 @@ export function VoiceView({
 
         <label className="flex cursor-pointer items-center justify-between gap-4 p-5">
           <div>
-            <span className="block text-sm font-medium text-[#F1F5F9]">Activation chime</span>
-            <span className="mt-0.5 block text-xs text-[#94A3B8]">
+            <span className="block text-sm font-medium text-[var(--ink-primary)]">
+              Activation chime
+            </span>
+            <span className="mt-0.5 block text-xs text-[var(--ink-muted)]">
               Play a short confirmation tone when {assistantName} hears you.
             </span>
           </div>
@@ -253,20 +256,22 @@ export function VoiceView({
             type="checkbox"
             checked={soundEnabled}
             onChange={(e) => onSoundChange(e.target.checked)}
-            className="h-4 w-4 accent-[#06B6D4]"
+            className="h-4 w-4 accent-[var(--accent)]"
           />
         </label>
 
         <label className="flex cursor-pointer items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3">
             {speakReplies ? (
-              <Volume2 className="h-4 w-4 shrink-0 text-[#22D3EE]" aria-hidden="true" />
+              <Volume2 className="h-4 w-4 shrink-0 text-[var(--accent-bright)]" aria-hidden="true" />
             ) : (
-              <VolumeX className="h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+              <VolumeX className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
             )}
             <div>
-              <span className="block text-sm font-medium text-[#F1F5F9]">Spoken replies</span>
-              <span className="mt-0.5 block text-xs text-[#94A3B8]">
+              <span className="block text-sm font-medium text-[var(--ink-primary)]">
+                Spoken replies
+              </span>
+              <span className="mt-0.5 block text-xs text-[var(--ink-muted)]">
                 Read text responses aloud (uses browser speech here; System.Speech or macOS say on desktop).
               </span>
             </div>
@@ -275,7 +280,7 @@ export function VoiceView({
             type="checkbox"
             checked={speakReplies}
             onChange={(e) => onSpeakRepliesChange(e.target.checked)}
-            className="h-4 w-4 accent-[#06B6D4]"
+            className="h-4 w-4 accent-[var(--accent)]"
           />
         </label>
       </section>

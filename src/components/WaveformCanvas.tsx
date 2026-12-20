@@ -1,18 +1,10 @@
 import { useEffect, useRef } from "react";
-import type { AssistantPhase } from "../core/types";
+import type { AssistantPhase, ThemeId } from "../core/types";
 
 interface WaveformCanvasProps {
   phase: AssistantPhase;
+  theme: ThemeId;
 }
-
-const PHASE_COLOR: Record<AssistantPhase, string> = {
-  idle: "#06B6D4",
-  listening: "#22D3EE",
-  thinking: "#67E8F9",
-  speaking: "#10B981",
-  review: "#F59E0B",
-  stopped: "#EF4444",
-};
 
 const PHASE_AMPLITUDE: Record<AssistantPhase, number> = {
   idle: 0.18,
@@ -23,13 +15,41 @@ const PHASE_AMPLITUDE: Record<AssistantPhase, number> = {
   stopped: 0.08,
 };
 
-export function WaveformCanvas({ phase }: WaveformCanvasProps) {
+function getThemeColor(phase: AssistantPhase): string {
+  if (typeof window === "undefined") return "#06B6D4";
+  const styles = window.getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: string) =>
+    styles.getPropertyValue(name).trim() || fallback;
+
+  switch (phase) {
+    case "listening":
+      return read("--accent-bright", "#22D3EE");
+    case "thinking":
+      return read("--accent", "#06B6D4");
+    case "speaking":
+      return read("--status-ok", "#10B981");
+    case "review":
+      return read("--status-warn", "#F59E0B");
+    case "stopped":
+      return read("--status-stop", "#EF4444");
+    case "idle":
+    default:
+      return read("--accent", "#06B6D4");
+  }
+}
+
+export function WaveformCanvas({ phase, theme }: WaveformCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const phaseRef = useRef<AssistantPhase>(phase);
+  const themeRef = useRef<ThemeId>(theme);
 
   useEffect(() => {
     phaseRef.current = phase;
   }, [phase]);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -70,7 +90,7 @@ export function WaveformCanvas({ phase }: WaveformCanvasProps) {
       const bars = 44;
       const gap = width / bars;
       const barWidth = Math.max(2, Math.min(4, gap * 0.42));
-      const color = PHASE_COLOR[currentPhase];
+      const color = getThemeColor(currentPhase);
 
       for (let i = 0; i < bars; i++) {
         const norm = i / (bars - 1);
@@ -82,13 +102,16 @@ export function WaveformCanvas({ phase }: WaveformCanvasProps) {
         const maxHeight = height * 0.72;
         const barHeight = Math.max(
           minHeight,
-          minHeight + (maxHeight - minHeight) * envelope * (smoothAmp * 0.6 + magnitude * smoothAmp * 0.55),
+          minHeight +
+            (maxHeight - minHeight) *
+              envelope *
+              (smoothAmp * 0.6 + magnitude * smoothAmp * 0.55),
         );
 
         const x = i * gap + (gap - barWidth) / 2;
         const y = centerY - barHeight / 2;
         ctx.fillStyle = color;
-        ctx.globalAlpha = 0.22 + envelope * (currentPhase === "idle" ? 0.5 : 0.78);
+        ctx.globalAlpha = 0.25 + envelope * (currentPhase === "idle" ? 0.55 : 0.75);
         ctx.beginPath();
         ctx.roundRect(x, y, barWidth, barHeight, 999);
         ctx.fill();
@@ -107,15 +130,16 @@ export function WaveformCanvas({ phase }: WaveformCanvasProps) {
       window.removeEventListener("resize", resize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [theme]);
 
   return (
     <canvas
       ref={canvasRef}
       data-testid="waveform-canvas"
       data-phase={phase}
+      data-theme={theme}
       aria-hidden="true"
-      className="h-24 w-full max-w-[460px] block"
+      className="block h-24 w-full max-w-[460px]"
     />
   );
 }

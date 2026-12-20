@@ -60,7 +60,7 @@ export function FloatingCommandBar({
       style={{
         transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
       }}
-      className="fixed bottom-12 left-1/2 z-40 w-[min(92vw,460px)] -translate-x-1/2 rounded-xl border border-white/[0.12] bg-[#101726]/95 shadow-2xl backdrop-blur-md transition-[opacity,transform] duration-200 md:left-[calc(50%+120px)]"
+      className="fixed bottom-12 left-1/2 z-40 w-[min(92vw,460px)] -translate-x-1/2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 shadow-2xl backdrop-blur-md transition-[opacity,transform] duration-200 md:left-[calc(50%+120px)]"
     >
       <div className="flex items-center gap-2 px-3 py-2">
         <button
@@ -74,7 +74,7 @@ export function FloatingCommandBar({
               originY: position.y,
             };
           }}
-          className="cursor-grab rounded p-1 text-[#94A3B8] hover:text-[#F1F5F9] active:cursor-grabbing"
+          className="cursor-grab rounded p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] active:cursor-grabbing"
         >
           <GripHorizontal className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -94,7 +94,7 @@ export function FloatingCommandBar({
             onChange={(e) => setInput(e.target.value)}
             placeholder={`Ask ${assistantName}…`}
             aria-label={`Floating command for ${assistantName}`}
-            className="min-w-0 flex-1 bg-transparent text-sm text-[#F1F5F9] placeholder-[#94A3B8] outline-none"
+            className="min-w-0 flex-1 bg-transparent text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] outline-none"
           />
           <button
             type="button"
@@ -102,8 +102,8 @@ export function FloatingCommandBar({
             aria-label={phase === "listening" ? "Stop listening" : "Start voice capture"}
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
               phase === "listening"
-                ? "bg-[#06B6D4] text-[#05080F]"
-                : "bg-[#161F33] text-[#CBD5E1] hover:bg-[#1E293B]"
+                ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                : "bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]"
             }`}
           >
             <Mic className="h-4 w-4" aria-hidden="true" />
@@ -111,7 +111,7 @@ export function FloatingCommandBar({
           <button
             type="submit"
             aria-label="Send floating command"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#06B6D4] text-[#05080F] transition-colors hover:bg-[#22D3EE]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-bright)]"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -121,7 +121,7 @@ export function FloatingCommandBar({
           type="button"
           onClick={onStop}
           aria-label="Emergency stop"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#FCA5A5] hover:bg-[#EF4444]/15"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--status-stop-ink)] hover:bg-[var(--status-stop)]/15"
         >
           <OctagonX className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -130,17 +130,17 @@ export function FloatingCommandBar({
           type="button"
           onClick={onClose}
           aria-label="Hide floating bar"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#94A3B8] hover:bg-white/[0.06] hover:text-[#F1F5F9]"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       {isExpanded && (
-        <div className="border-t border-white/[0.08] px-3.5 py-2.5 text-xs text-[#CBD5E1]">
+        <div className="border-t border-[var(--border-line)] px-3.5 py-2.5 text-xs text-[var(--ink-secondary)]">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate">{statusMessage}</span>
-            <span className="shrink-0 font-mono text-[11px] capitalize text-[#22D3EE]">
+            <span className="shrink-0 font-mono text-[11px] capitalize text-[var(--accent-bright)]">
               {phase}
             </span>
           </div>

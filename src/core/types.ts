@@ -10,6 +10,57 @@ export type ProviderId = "gemini" | "openai" | "openrouter" | "deepseek" | "olla
 
 export type TargetOS = "win32" | "darwin";
 
+export type ThemeId = "obsidian" | "midnight" | "charcoal" | "light";
+
+export interface ThemeOption {
+  id: ThemeId;
+  name: string;
+  description: string;
+  canvasSwatch: string;
+  surfaceSwatch: string;
+  accentSwatch: string;
+  isDark: boolean;
+}
+
+export const THEMES: ThemeOption[] = [
+  {
+    id: "obsidian",
+    name: "Obsidian Dark",
+    description: "Deep obsidian canvas with Electric Cyan accents.",
+    canvasSwatch: "#080C14",
+    surfaceSwatch: "#101726",
+    accentSwatch: "#06B6D4",
+    isDark: true,
+  },
+  {
+    id: "midnight",
+    name: "Midnight Slate",
+    description: "Cool indigo-navy workspace with crisp Sky accents.",
+    canvasSwatch: "#0B1120",
+    surfaceSwatch: "#131C31",
+    accentSwatch: "#38BDF8",
+    isDark: true,
+  },
+  {
+    id: "charcoal",
+    name: "Charcoal Ember",
+    description: "Warm neutral dark graphite with Amber highlights.",
+    canvasSwatch: "#121215",
+    surfaceSwatch: "#1B1B20",
+    accentSwatch: "#F59E0B",
+    isDark: true,
+  },
+  {
+    id: "light",
+    name: "Clean Daylight",
+    description: "Bright paper-slate surface with high-contrast ink.",
+    canvasSwatch: "#F8FAFC",
+    surfaceSwatch: "#FFFFFF",
+    accentSwatch: "#0891B2",
+    isDark: false,
+  },
+];
+
 export type ActivityCategory = "command" | "approval" | "system" | "stopped";
 
 export interface ActivityEntry {

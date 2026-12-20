@@ -5,20 +5,29 @@
 
 **Control your desktop with your voice.** Ask Akshay to open an app, search the web, type a note, or scroll through a page while staying in control. Works in **English, Hindi, and Hinglish**.
 
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%2010%2F11-06B6D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/OWNER/REPO/releases/latest/download/AkshayAI-Windows-Setup.exe)
+[![Download for Mac](https://img.shields.io/badge/Download-Mac%20(Apple%20silicon)-080C14?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/OWNER/REPO/releases/latest/download/AkshayAI-Mac-AppleSilicon.dmg)
+
 </div>
 
-## Overview
+## Download
 
-Akshay AI is an audited, security-hardened, and visually redesigned fork of the open-source `syam_skydive` Electron voice assistant for **Windows 10/11** and **macOS Apple Silicon** (`arm64`). It features a unified **Deep Obsidian Dark & Electric Cyan** interface, a safe-by-default **Approval Guard** (`matters`), cross-platform browser and speech fallbacks, and an always-reachable **Emergency Stop** (`Esc`).
+| Platform | File | Notes |
+| :--- | :--- | :--- |
+| **Windows 10/11 (64-bit)** | [AkshayAI-Windows-Setup.exe](https://github.com/OWNER/REPO/releases/latest/download/AkshayAI-Windows-Setup.exe) | Installer. Automatically downloads in your browser once a release is published. |
+| **Windows (portable)** | [AkshayAI-Windows-Portable.zip](https://github.com/OWNER/REPO/releases/latest/download/AkshayAI-Windows-Portable.zip) | Unzip anywhere and run `Akshay AI.exe`. No install required. |
+| **macOS (Apple silicon)** | [AkshayAI-Mac-AppleSilicon.dmg](https://github.com/OWNER/REPO/releases/latest/download/AkshayAI-Mac-AppleSilicon.dmg) | Open the disk image and drag **Akshay AI** to Applications. |
+
+> Replace `OWNER/REPO` above with your GitHub username and repository name. Direct `.exe`, `.zip`, and `.dmg` downloads are attached automatically to **GitHub Releases** by the root `.github/workflows/release.yml` workflow.
 
 ## Highlights
 
 - **Hands-free wake word ("Hey Akshay")**: Local Windows `System.Speech` recognition using safe UTF-8 stdin wake phrases, plus AI voice streaming via **Google Gemini (Live & text)**, **OpenAI (Realtime & Responses)**, **OpenRouter**, **DeepSeek**, and local **Ollama** servers.
 - **Multilingual workflows**: English, Hindi, and Hinglish commands including *"YouTube par lo-fi music search karo"*, *"कैलकुलेटर खोलो"*, *"neeche scroll karo"*, and *"ruko"*.
-- **Safe-by-default approvals**: Defaults to **`matters`** mode so outbound messages, uploads, payments, deletions, and terminal commands ask for confirmation first. Opt into `all` (clicks & keys) or `never` (hands-free) anytime in **Connections → Approvals**.
+- **Safe-by-default approvals**: Defaults to **`matters`** mode so outbound messages, uploads, payments, deletions, and terminal commands ask for confirmation first. Opt into `all` or `never` anytime in **Connections → Approvals**.
+- **Switchable background themes**: Supports **Obsidian Dark**, **Midnight Slate**, **Charcoal Ember**, and **Clean Daylight** via CSS theme tokens.
 - **Cross-platform browser & speech**: Validates standard Chrome and Edge paths on Windows with default-browser fallback, uses safe `https:` links via `shell.openExternal` on macOS/Linux, and supports macOS `/usr/bin/say` spoken replies.
-- **Floating command bar & Emergency Stop**: Draggable compact command bar paired with an instant **`Esc`** / **Stop** kill switch that cancels active streams, speech subprocesses, and pending input.
-- **Phase 2 Android roadmap**: See [`docs/ANDROID_ARCHITECTURE.md`](docs/ANDROID_ARCHITECTURE.md) for the planned Kotlin + Jetpack Compose companion app sharing Akshay AI's command grammar.
+- **Phase 2 Android roadmap**: See [`docs/ANDROID_ARCHITECTURE.md`](docs/ANDROID_ARCHITECTURE.md) for the planned Kotlin + Jetpack Compose companion app.
 
 ## Getting Started (Development)
 
@@ -29,21 +38,6 @@ npm ci
 npm test
 npm start
 ```
-
-### Build & Release Workflows
-
-Cross-platform artifacts are built via GitHub Actions (`.github/workflows/release.yml`):
-
-| Platform | Artifact | Notes |
-| :--- | :--- | :--- |
-| **Windows 10/11 (x64)** | `AkshayAI-*-win-x64-Setup.exe` | NSIS installer |
-| **Windows (portable)** | `AkshayAI-*-win-x64.zip` | Unzip and run without install |
-| **macOS (Apple Silicon)** | `AkshayAI-*-mac-arm64.dmg` | Ad-hoc signed `arm64` disk image |
-| **macOS (update zip)** | `AkshayAI-*-mac-arm64.zip` | Used by auto-updater |
-
-> **Before tagging a release:** Update `build.publish.owner` / `build.publish.repo` in `package.json` to match your GitHub username and repository name.
-
-**First launch note:** Unnotarized macOS builds and unsigned Windows builds require OS approval and permissions for Microphone, Screen Recording, and Accessibility (macOS).
 
 ## Attribution & License
 
